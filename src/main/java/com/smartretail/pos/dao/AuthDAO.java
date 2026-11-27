@@ -1,0 +1,5 @@
+package com.smartretail.pos.dao;
+import com.smartretail.pos.config.Database;import com.smartretail.pos.model.Models.*;import java.sql.*;import java.util.*;
+public class AuthDAO{public Optional<User> find(String username){String q="SELECT u.user_id,u.employee_id,u.username,u.password_hash,u.role,u.status,e.name FROM users u JOIN employees e ON e.employee_id=u.employee_id WHERE u.username=?";try(Connection c=Database.get();PreparedStatement p=c.prepareStatement(q)){p.setString(1,username);try(ResultSet r=p.executeQuery()){if(r.next()&&r.getString("status").equals("ACTIVE"))return Optional.of(new User(r.getLong(1),r.getLong(2),r.getString(3),r.getString(7),Role.valueOf(r.getString(5)),Status.valueOf(r.getString(6))));}}catch(SQLException e){throw new RuntimeException("Could not authenticate",e);}return Optional.empty();}
+ public String hash(String username){try(Connection c=Database.get();PreparedStatement p=c.prepareStatement("SELECT password_hash FROM users WHERE username=? AND status='ACTIVE'")){p.setString(1,username);try(ResultSet r=p.executeQuery()){return r.next()?r.getString(1):null;}}catch(SQLException e){throw new RuntimeException(e);}}
+}
